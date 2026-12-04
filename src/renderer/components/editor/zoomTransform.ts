@@ -19,9 +19,13 @@ export function getZoomTransformFromKeyframe(kf: ZoomKeyframe, time: number): Zo
 
   const scale =
     time < inTime + transitionPortionDuration
-      ? 1 + (kf.scale - 1) * cubicEase((time - inTime) / transitionPortionDuration, kf.easing, kf.easingValue)
+      ? 1 +
+        (kf.scale - 1) *
+          cubicEase((time - inTime) / transitionPortionDuration, kf.easing, kf.easingValue)
       : time > outTime - transitionPortionDuration
-        ? 1 + (kf.scale - 1) * cubicEase((outTime - time) / transitionPortionDuration, kf.easing, kf.easingValue)
+        ? 1 +
+          (kf.scale - 1) *
+            cubicEase((outTime - time) / transitionPortionDuration, kf.easing, kf.easingValue)
         : kf.scale;
 
   const tx = (0.5 - kf.x) * (scale - 1);
