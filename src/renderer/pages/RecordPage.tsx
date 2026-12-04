@@ -127,7 +127,7 @@ export default function RecordPage({ onRecordingComplete }: RecordPageProps) {
           selectedSource.id,
           selectedSource.displayId
         );
-        if (!active || isRecording) return;
+        if (!active) return;
 
         const clampedWidth = captureBounds.width;
         const clampedHeight = captureBounds.height;
