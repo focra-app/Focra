@@ -272,7 +272,7 @@ export default function RecordPage({ onRecordingComplete }: RecordPageProps) {
         Math.max(MIN_VIDEO_BITRATE, Math.round(pixelRate * VIDEO_BITS_PER_PIXEL_PER_FRAME))
       );
 
-      let combinedStream = displayStream;
+      let combinedStream: MediaStream;
       micStreamRef.current = null;
       audioContextRef.current = null;
       micAudioTrackRef.current = null;
