@@ -17,17 +17,12 @@ export function getZoomTransformFromKeyframe(kf: ZoomKeyframe, time: number): Zo
   const outTime = kf.time + kf.duration;
   const transitionPortionDuration = kf.duration * 0.25;
 
-  let scale = 1;
-
-  if (time < inTime + transitionPortionDuration) {
-    const progress = (time - inTime) / transitionPortionDuration;
-    scale = 1 + (kf.scale - 1) * cubicEase(progress, kf.easing, kf.easingValue);
-  } else if (time > outTime - transitionPortionDuration) {
-    const progress = (outTime - time) / transitionPortionDuration;
-    scale = 1 + (kf.scale - 1) * cubicEase(progress, kf.easing, kf.easingValue);
-  } else {
-    scale = kf.scale;
-  }
+  const scale =
+    time < inTime + transitionPortionDuration
+      ? 1 + (kf.scale - 1) * cubicEase((time - inTime) / transitionPortionDuration, kf.easing, kf.easingValue)
+      : time > outTime - transitionPortionDuration
+        ? 1 + (kf.scale - 1) * cubicEase((outTime - time) / transitionPortionDuration, kf.easing, kf.easingValue)
+        : kf.scale;
 
   const tx = (0.5 - kf.x) * (scale - 1);
   const ty = (0.5 - kf.y) * (scale - 1);
