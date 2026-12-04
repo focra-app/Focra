@@ -1,7 +1,16 @@
-import { Type, ArrowRight, Trash2 } from 'lucide-react'
-import { useEditorStore } from '../../store/useEditorStore'
+import { Type, ArrowRight, Trash2 } from 'lucide-react';
+import { useEditorStore } from '../../store/useEditorStore';
 
-const PRESET_COLORS = ['#ffffff', '#000000', '#ff4444', '#44ff44', '#4488ff', '#ffaa00', '#ff44ff', '#44ffff']
+const PRESET_COLORS = [
+  '#ffffff',
+  '#000000',
+  '#ff4444',
+  '#44ff44',
+  '#4488ff',
+  '#ffaa00',
+  '#ff44ff',
+  '#44ffff',
+];
 
 export default function AnnotationTools() {
   const {
@@ -10,12 +19,12 @@ export default function AnnotationTools() {
     selectedAnnotationId,
     setSelectedTool,
     updateAnnotation,
-    deleteAnnotation
-  } = useEditorStore()
+    deleteAnnotation,
+  } = useEditorStore();
 
-  if (!project) return null
+  if (!project) return null;
 
-  const selected = project.annotations.find((a) => a.id === selectedAnnotationId)
+  const selected = project.annotations.find(a => a.id === selectedAnnotationId);
 
   return (
     <div className="space-y-4">
@@ -55,7 +64,7 @@ export default function AnnotationTools() {
         {project.annotations.length === 0 && (
           <p className="text-xs text-text-muted text-center py-2">No annotations yet</p>
         )}
-        {project.annotations.map((ann) => (
+        {project.annotations.map(ann => (
           <button
             key={ann.id}
             type="button"
@@ -64,7 +73,7 @@ export default function AnnotationTools() {
             onClick={() => useEditorStore.getState().selectAnnotation(ann.id)}
           >
             {ann.type === 'text' ? <Type size={11} /> : <ArrowRight size={11} />}
-            <span className="truncate">{ann.type === 'text' ? (ann.text || 'Text') : 'Arrow'}</span>
+            <span className="truncate">{ann.type === 'text' ? ann.text || 'Text' : 'Arrow'}</span>
             <span className="text-text-muted ml-auto">{ann.time.toFixed(1)}s</span>
           </button>
         ))}
@@ -90,7 +99,7 @@ export default function AnnotationTools() {
                 <input
                   type="text"
                   value={selected.text || ''}
-                  onChange={(e) => updateAnnotation(selected.id, { text: e.target.value })}
+                  onChange={e => updateAnnotation(selected.id, { text: e.target.value })}
                   className="input-field text-sm"
                   placeholder="Enter text..."
                 />
@@ -105,7 +114,9 @@ export default function AnnotationTools() {
                   min={12}
                   max={72}
                   value={selected.fontSize || 24}
-                  onChange={(e) => updateAnnotation(selected.id, { fontSize: parseInt(e.target.value) })}
+                  onChange={e =>
+                    updateAnnotation(selected.id, { fontSize: parseInt(e.target.value) })
+                  }
                   className="w-full accent-accent cursor-pointer"
                 />
               </div>
@@ -123,7 +134,9 @@ export default function AnnotationTools() {
                 min={1}
                 max={10}
                 value={selected.strokeWidth || 3}
-                onChange={(e) => updateAnnotation(selected.id, { strokeWidth: parseInt(e.target.value) })}
+                onChange={e =>
+                  updateAnnotation(selected.id, { strokeWidth: parseInt(e.target.value) })
+                }
                 className="w-full accent-accent cursor-pointer"
               />
             </div>
@@ -138,7 +151,7 @@ export default function AnnotationTools() {
                 min={0}
                 step={0.1}
                 value={selected.time.toFixed(1)}
-                onChange={(e) => updateAnnotation(selected.id, { time: parseFloat(e.target.value) })}
+                onChange={e => updateAnnotation(selected.id, { time: parseFloat(e.target.value) })}
                 className="input-field text-sm"
               />
             </div>
@@ -149,7 +162,9 @@ export default function AnnotationTools() {
                 min={0.1}
                 step={0.1}
                 value={selected.duration.toFixed(1)}
-                onChange={(e) => updateAnnotation(selected.id, { duration: parseFloat(e.target.value) })}
+                onChange={e =>
+                  updateAnnotation(selected.id, { duration: parseFloat(e.target.value) })
+                }
                 className="input-field text-sm"
               />
             </div>
@@ -159,7 +174,7 @@ export default function AnnotationTools() {
           <div className="space-y-2">
             <span className="label">Color</span>
             <div className="flex items-center gap-2 flex-wrap">
-              {PRESET_COLORS.map((c) => (
+              {PRESET_COLORS.map(c => (
                 <button
                   key={c}
                   className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110
@@ -171,7 +186,7 @@ export default function AnnotationTools() {
               <input
                 type="color"
                 value={selected.color}
-                onChange={(e) => updateAnnotation(selected.id, { color: e.target.value })}
+                onChange={e => updateAnnotation(selected.id, { color: e.target.value })}
                 className="w-6 h-6 rounded cursor-pointer border-0 bg-transparent"
                 title="Custom color"
               />
@@ -180,5 +195,5 @@ export default function AnnotationTools() {
         </div>
       )}
     </div>
-  )
+  );
 }

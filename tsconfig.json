@@ -15,12 +15,19 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+    // Vite's ambient declarations cover every `import x from '*.png'` and `import url from '*.wasm?url'`
+    // in the renderer. Without them those imports look like errors, and each one got a `@ts-ignore`
+    // that also silences any *real* error on the following line.
+    "types": ["vite/client"],
     "paths": {
       "@/*": ["./src/renderer/*"],
       "@main/*": ["./src/main/*"],
       "@preload/*": ["./src/preload/*"]
     }
   },
-  "include": ["src/renderer/**/*", "src/preload/**/*"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  // `src/shared/**/*` appears in both projects. They are independent check targets rather than a
+  // composite project-reference chain: electron-vite bundles each entry from source, so nothing
+  // consumes emitted .d.ts files, and a `composite` reference instead makes `tsc --noEmit` demand
+  // output that can never exist (TS6305).
+  "include": ["src/renderer/**/*", "src/preload/**/*", "src/shared/**/*"]
 }

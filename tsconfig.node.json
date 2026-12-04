@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "composite": true,
     "skipLibCheck": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
@@ -8,7 +7,10 @@
     "target": "ES2020",
     "strict": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "noEmit": true
   },
-  "include": ["src/main/**/*", "vite.config.ts", "electron-builder.yml"]
+  // `src/shared/**/*` is listed here too so the main process's imports of the IPC contract resolve
+  // inside this project rather than leaking into the renderer project's file list.
+  "include": ["src/main/**/*", "src/shared/**/*", "vite.config.ts", "electron-builder.yml"]
 }

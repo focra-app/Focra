@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "types": ["vitest/globals"]
+  },
+  // A third, independent check target for the test tree. Vitest tests reach into both the renderer
+  // and the main process, so they belong to neither of those projects; giving them their own lets
+  // ESLint type-check them instead of skipping them. Imported source files are pulled in as
+  // dependencies, so they do not need to be listed here.
+  "include": ["tests/**/*.ts", "tests/**/*.tsx", "src/test/**/*.ts"]
+}
