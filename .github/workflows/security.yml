@@ -44,7 +44,6 @@ jobs:
       - name: Review Dependencies
         uses: actions/dependency-review-action@v4
         with:
-          config-file: '.github/dependency-review-config.yml'
           fail-on-severity: high
 
   npm-audit:
