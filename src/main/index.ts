@@ -1,8 +1,8 @@
-import { app, BrowserWindow, shell } from 'electron'
-import { join } from 'path'
-import { registerIpcHandlers, getCurrentRecordingSourceId } from './ipc-handlers'
+import { app, BrowserWindow, shell } from 'electron';
+import { join } from 'path';
+import { registerIpcHandlers, getCurrentRecordingSourceId } from './ipc-handlers';
 
-const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
+const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -21,10 +21,10 @@ function createWindow(): BrowserWindow {
       contextIsolation: true,
       sandbox: true,
       autoplayPolicy: 'no-user-gesture-required',
-      backgroundThrottling: false
+      backgroundThrottling: false,
     },
-    show: false
-  })
+    show: false,
+  });
 
   win.once('ready-to-show', () => {
     if (process.platform === 'win32') {
@@ -32,64 +32,64 @@ function createWindow(): BrowserWindow {
       // We wait for the first frame to render, then force a DWM repaint with a resize toggle.
       // We do NOT use setOpacity because it converts the window to a layered window,
       // which breaks screen recorders capturing this app!
-      win.show()
+      win.show();
       setTimeout(() => {
-        const bounds = win.getBounds()
-        win.setBounds({ width: bounds.width + 1 })
-        win.setBounds(bounds)
-      }, 150)
+        const bounds = win.getBounds();
+        win.setBounds({ width: bounds.width + 1 });
+        win.setBounds(bounds);
+      }, 150);
     } else {
-      win.show()
+      win.show();
     }
-  })
+  });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
     try {
-      const parsed = new URL(url)
+      const parsed = new URL(url);
       if (['https:', 'http:', 'mailto:'].includes(parsed.protocol)) {
-        shell.openExternal(url)
+        shell.openExternal(url);
       }
     } catch {
       // Malformed URL — do nothing
     }
-    return { action: 'deny' }
-  })
+    return { action: 'deny' };
+  });
 
   win.webContents.session.setDisplayMediaRequestHandler(
     (request, callback) => {
-      const sourceId = getCurrentRecordingSourceId()
+      const sourceId = getCurrentRecordingSourceId();
       if (!request.videoRequested || !sourceId) {
-        callback({ video: undefined })
-        return
+        callback({ video: undefined });
+        return;
       }
-      
+
       callback({
         video: { id: sourceId, name: 'Recording Source' },
-        ...(request.audioRequested && process.platform === 'win32' ? { audio: 'loopback' } : {})
-      })
+        ...(request.audioRequested && process.platform === 'win32' ? { audio: 'loopback' } : {}),
+      });
     },
     { useSystemPicker: false }
-  )
+  );
 
   if (isDev) {
-    win.loadURL(process.env['ELECTRON_RENDERER_URL'] || 'http://localhost:5173')
-    win.webContents.openDevTools({ mode: 'detach' })
+    win.loadURL(process.env['ELECTRON_RENDERER_URL'] || 'http://localhost:5173');
+    win.webContents.openDevTools({ mode: 'detach' });
   } else {
-    win.loadFile(join(__dirname, '../renderer/index.html'))
+    win.loadFile(join(__dirname, '../renderer/index.html'));
   }
 
-  return win
+  return win;
 }
 
 app.whenReady().then(() => {
-  registerIpcHandlers()
-  createWindow()
+  registerIpcHandlers();
+  createWindow();
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
-})
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
-})
+  if (process.platform !== 'darwin') app.quit();
+});

@@ -1,0 +1,58 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: monday
+      time: '03:00'
+    open-pull-requests-limit: 10
+    reviewers:
+      - tatanenda
+    assignees:
+      - tatanenda
+    labels:
+      - dependencies
+      - automated
+    commit-message:
+      prefix: 'chore(deps):'
+    groups:
+      dev-dependencies:
+        patterns:
+          - '@types/*'
+          - 'eslint*'
+          - 'prettier*'
+          - 'vitest*'
+          - '@playwright/*'
+          - '@testing-library/*'
+        update-types:
+          - minor
+          - patch
+      electron:
+        patterns:
+          - 'electron*'
+          - 'electron-builder'
+          - 'electron-vite'
+        update-types:
+          - minor
+          - patch
+      react:
+        patterns:
+          - 'react*'
+          - '@vitejs/plugin-react'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: monday
+      time: '03:30'
+    open-pull-requests-limit: 5
+    labels:
+      - github-actions
+      - automated
+    commit-message:
+      prefix: 'ci:'

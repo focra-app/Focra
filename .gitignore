@@ -5,3 +5,15 @@ dist-electron/
 release/
 *.local
 .DS_Store
+
+# Test & CI artifacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.vitest/
+
+# Temp patch / update scripts
+*.patch
+update-*.js
+update_*.js

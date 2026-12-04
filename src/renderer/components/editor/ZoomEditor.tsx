@@ -1,16 +1,18 @@
-import { useEditorStore } from '../../store/useEditorStore'
-import { ZoomIn, Plus, Trash2 } from 'lucide-react'
-import type { ZoomKeyframe } from '../../types'
+import { useEditorStore } from '../../store/useEditorStore';
+import { ZoomIn, Plus, Trash2 } from 'lucide-react';
+import type { ZoomKeyframe } from '../../types';
+import EasingEditor from './EasingEditor';
 
 export default function ZoomEditor() {
-  const { project, selectedZoomId, currentTime, addZoom, updateZoom, deleteZoom, selectZoom } = useEditorStore()
+  const { project, selectedZoomId, currentTime, addZoom, updateZoom, deleteZoom, selectZoom } =
+    useEditorStore();
 
-  if (!project) return null
+  if (!project) return null;
 
-  const selectedZoom = project.zoomKeyframes.find((kf) => kf.id === selectedZoomId)
+  const selectedZoom = project.zoomKeyframes.find(kf => kf.id === selectedZoomId);
 
   const handleAddZoom = () => {
-    const id = `zoom-${Date.now()}`
+    const id = `zoom-${Date.now()}`;
     addZoom({
       id,
       time: currentTime,
@@ -19,9 +21,11 @@ export default function ZoomEditor() {
       y: 0.5,
       scale: 2,
       easing: 'ease-in-out',
-      motionBlur: false
-    })
-  }
+      motionBlur: false,
+      cursorHighlight: true,
+      clickRipple: true,
+    });
+  };
 
   return (
     <div className="space-y-4">
@@ -43,9 +47,11 @@ export default function ZoomEditor() {
       {/* Keyframe list */}
       <div className="space-y-1 max-h-32 overflow-y-auto">
         {project.zoomKeyframes.length === 0 && (
-          <p className="text-xs text-text-muted text-center py-3">No zoom keyframes. Add one or enable auto-zoom during recording.</p>
+          <p className="text-xs text-text-muted text-center py-3">
+            No zoom keyframes. Add one or enable auto-zoom during recording.
+          </p>
         )}
-        {project.zoomKeyframes.map((kf) => (
+        {project.zoomKeyframes.map(kf => (
           <button
             key={kf.id}
             onClick={() => selectZoom(kf.id)}
@@ -85,7 +91,7 @@ export default function ZoomEditor() {
               max={project.duration}
               step={0.1}
               value={selectedZoom.time}
-              onChange={(e) => updateZoom(selectedZoom.id, { time: parseFloat(e.target.value) })}
+              onChange={e => updateZoom(selectedZoom.id, { time: parseFloat(e.target.value) })}
               className="w-full accent-accent cursor-pointer"
             />
           </div>
@@ -94,7 +100,9 @@ export default function ZoomEditor() {
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <span className="label mb-0">Duration</span>
-              <span className="text-xs text-text-secondary">{selectedZoom.duration.toFixed(1)}s</span>
+              <span className="text-xs text-text-secondary">
+                {selectedZoom.duration.toFixed(1)}s
+              </span>
             </div>
             <input
               type="range"
@@ -102,7 +110,7 @@ export default function ZoomEditor() {
               max={10}
               step={0.1}
               value={selectedZoom.duration}
-              onChange={(e) => updateZoom(selectedZoom.id, { duration: parseFloat(e.target.value) })}
+              onChange={e => updateZoom(selectedZoom.id, { duration: parseFloat(e.target.value) })}
               className="w-full accent-accent cursor-pointer"
             />
           </div>
@@ -119,7 +127,7 @@ export default function ZoomEditor() {
               max={4}
               step={0.1}
               value={selectedZoom.scale}
-              onChange={(e) => updateZoom(selectedZoom.id, { scale: parseFloat(e.target.value) })}
+              onChange={e => updateZoom(selectedZoom.id, { scale: parseFloat(e.target.value) })}
               className="w-full accent-accent cursor-pointer"
             />
           </div>
@@ -129,7 +137,9 @@ export default function ZoomEditor() {
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <span className="label mb-0">Center X</span>
-                <span className="text-xs text-text-secondary">{Math.round(selectedZoom.x * 100)}%</span>
+                <span className="text-xs text-text-secondary">
+                  {Math.round(selectedZoom.x * 100)}%
+                </span>
               </div>
               <input
                 type="range"
@@ -137,14 +147,16 @@ export default function ZoomEditor() {
                 max={1}
                 step={0.01}
                 value={selectedZoom.x}
-                onChange={(e) => updateZoom(selectedZoom.id, { x: parseFloat(e.target.value) })}
+                onChange={e => updateZoom(selectedZoom.id, { x: parseFloat(e.target.value) })}
                 className="w-full accent-accent cursor-pointer"
               />
             </div>
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <span className="label mb-0">Center Y</span>
-                <span className="text-xs text-text-secondary">{Math.round(selectedZoom.y * 100)}%</span>
+                <span className="text-xs text-text-secondary">
+                  {Math.round(selectedZoom.y * 100)}%
+                </span>
               </div>
               <input
                 type="range"
@@ -152,7 +164,7 @@ export default function ZoomEditor() {
                 max={1}
                 step={0.01}
                 value={selectedZoom.y}
-                onChange={(e) => updateZoom(selectedZoom.id, { y: parseFloat(e.target.value) })}
+                onChange={e => updateZoom(selectedZoom.id, { y: parseFloat(e.target.value) })}
                 className="w-full accent-accent cursor-pointer"
               />
             </div>
@@ -163,15 +175,28 @@ export default function ZoomEditor() {
             <span className="label">Easing</span>
             <select
               value={selectedZoom.easing}
-              onChange={(e) => updateZoom(selectedZoom.id, { easing: e.target.value as ZoomKeyframe['easing'] })}
+              onChange={e =>
+                updateZoom(selectedZoom.id, { easing: e.target.value as ZoomKeyframe['easing'] })
+              }
               className="input-field text-sm"
             >
               <option value="ease-in-out">Ease In-Out (default)</option>
               <option value="ease-in">Ease In</option>
               <option value="ease-out">Ease Out</option>
               <option value="linear">Linear</option>
+              <option value="bounce">Bounce</option>
+              <option value="elastic">Elastic</option>
+              <option value="custom">Custom (Cubic Bezier)</option>
             </select>
           </div>
+
+          {/* Custom Easing Editor */}
+          {selectedZoom.easing === 'custom' && (
+            <EasingEditor
+              value={selectedZoom.easingValue || 'cubic-bezier(0.25, 0.1, 0.25, 1)'}
+              onChange={easingValue => updateZoom(selectedZoom.id, { easingValue })}
+            />
+          )}
 
           {/* Motion Blur */}
           <div className="flex items-center justify-between">
@@ -181,12 +206,50 @@ export default function ZoomEditor() {
               className={`w-10 h-6 rounded-full transition-colors duration-200 relative
                 ${selectedZoom.motionBlur ? 'bg-accent' : 'bg-border'}`}
             >
-              <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200
-                ${selectedZoom.motionBlur ? 'translate-x-5' : 'translate-x-1'}`} />
+              <span
+                className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200
+                ${selectedZoom.motionBlur ? 'translate-x-5' : 'translate-x-1'}`}
+              />
+            </button>
+          </div>
+
+          {/* Cursor Highlight */}
+          <div className="flex items-center justify-between pt-2">
+            <span className="text-sm text-text-primary">Cursor Highlight</span>
+            <button
+              onClick={() =>
+                updateZoom(selectedZoom.id, {
+                  cursorHighlight: !(selectedZoom.cursorHighlight ?? true),
+                })
+              }
+              className={`w-10 h-6 rounded-full transition-colors duration-200 relative
+                ${(selectedZoom.cursorHighlight ?? true) ? 'bg-accent' : 'bg-border'}`}
+            >
+              <span
+                className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200
+                ${(selectedZoom.cursorHighlight ?? true) ? 'translate-x-5' : 'translate-x-1'}`}
+              />
+            </button>
+          </div>
+
+          {/* Click Ripple */}
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-text-primary">Click Ripple</span>
+            <button
+              onClick={() =>
+                updateZoom(selectedZoom.id, { clickRipple: !(selectedZoom.clickRipple ?? true) })
+              }
+              className={`w-10 h-6 rounded-full transition-colors duration-200 relative
+                ${(selectedZoom.clickRipple ?? true) ? 'bg-accent' : 'bg-border'}`}
+            >
+              <span
+                className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200
+                ${(selectedZoom.clickRipple ?? true) ? 'translate-x-5' : 'translate-x-1'}`}
+              />
             </button>
           </div>
         </div>
       )}
     </div>
-  )
+  );
 }

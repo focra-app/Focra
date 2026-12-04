@@ -25,7 +25,7 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 
 ## Getting Started
 
-1. [Fork](https://github.com/iamtatenda/Focra/fork) the repository on GitHub.
+1. [Fork](https://github.com/focra-app/Focra/fork) the repository on GitHub.
 2. Clone your fork locally:
 
    ```bash
@@ -36,7 +36,7 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 3. Add the upstream remote:
 
    ```bash
-   git remote add upstream https://github.com/iamtatenda/Focra.git
+   git remote add upstream https://github.com/focra-app/Focra.git
    ```
 
 ---

@@ -1,13 +1,12 @@
-import { WebDemuxer } from "web-demuxer";
-// @ts-ignore
+import { WebDemuxer } from 'web-demuxer';
 import wasmUrl from './wasm/web-demuxer.wasm?url';
-import type { TrimPoints } from "../types";
+import type { TrimPoints } from '../types';
 
 const SOURCE_LOAD_TIMEOUT_MS = 60_000;
 const EPSILON_SEC = 0.001;
 
 function buildAV1CodecString(description?: BufferSource): string {
-  const fallback = "av01.0.01M.08";
+  const fallback = 'av01.0.01M.08';
   if (!description) return fallback;
 
   const bytes =
@@ -26,9 +25,9 @@ function buildAV1CodecString(description?: BufferSource): string {
   let bitdepth = 8;
   if (highBitdepth) bitdepth = twelveBit ? 12 : 10;
 
-  const tierChar = tier ? "H" : "M";
-  const levelStr = level.toString().padStart(2, "0");
-  const bitdepthStr = bitdepth.toString().padStart(2, "0");
+  const tierChar = tier ? 'H' : 'M';
+  const levelStr = level.toString().padStart(2, '0');
+  const bitdepthStr = bitdepth.toString().padStart(2, '0');
 
   return `av01.${profile}.${levelStr}${tierChar}.${bitdepthStr}`;
 }
@@ -89,7 +88,7 @@ export function shouldFailDecodeEndedEarly({
     return false;
   }
 
-  if (typeof streamDurationSec !== "number" || !Number.isFinite(streamDurationSec)) {
+  if (typeof streamDurationSec !== 'number' || !Number.isFinite(streamDurationSec)) {
     return true;
   }
 
@@ -108,7 +107,7 @@ export function shouldFailDecodeEndedEarly({
 type OnFrameCallback = (
   frame: VideoFrame,
   exportTimestampUs: number,
-  sourceTimestampMs: number,
+  sourceTimestampMs: number
 ) => Promise<void>;
 
 export class StreamingVideoDecoder {
@@ -123,7 +122,7 @@ export class StreamingVideoDecoder {
       throw new Error(`Failed to fetch source video: ${response.status} ${response.statusText}`);
     }
     const blob = await response.blob();
-    const filename = videoUrl.split("/").pop() || "video";
+    const filename = videoUrl.split('/').pop() || 'video';
     return {
       blob,
       file: new File([blob], filename, { type: blob.type }),
@@ -134,7 +133,7 @@ export class StreamingVideoDecoder {
     const { file } = await this.withTimeout(
       StreamingVideoDecoder.loadRemoteSourceFile(videoUrl),
       SOURCE_LOAD_TIMEOUT_MS,
-      "Timed out while loading the source video."
+      'Timed out while loading the source video.'
     );
 
     const absoluteWasmUrl = new URL(wasmUrl, import.meta.url).href;
@@ -142,19 +141,19 @@ export class StreamingVideoDecoder {
     await this.withTimeout(
       this.demuxer.load(file),
       SOURCE_LOAD_TIMEOUT_MS,
-      "Timed out while parsing the source video.",
+      'Timed out while parsing the source video.'
     );
 
     const mediaInfo = await this.withTimeout(
       this.demuxer.getMediaInfo(),
       SOURCE_LOAD_TIMEOUT_MS,
-      "Timed out while reading video metadata.",
+      'Timed out while reading video metadata.'
     );
-    const videoStream = mediaInfo.streams.find((s) => s.codec_type_string === "video");
+    const videoStream = mediaInfo.streams.find(s => s.codec_type_string === 'video');
 
     let frameRate = 60;
     if (videoStream?.avg_frame_rate) {
-      const parts = videoStream.avg_frame_rate.split("/");
+      const parts = videoStream.avg_frame_rate.split('/');
       if (parts.length === 2) {
         const num = parseInt(parts[0], 10);
         const den = parseInt(parts[1], 10);
@@ -162,18 +161,18 @@ export class StreamingVideoDecoder {
       }
     }
 
-    const audioStream = mediaInfo.streams.find((s) => s.codec_type_string === "audio");
+    const audioStream = mediaInfo.streams.find(s => s.codec_type_string === 'audio');
 
     const containerDurationSec = Number.isFinite(mediaInfo.duration) ? mediaInfo.duration : 0;
     const streamDurationSec =
-      typeof videoStream?.duration === "number" && Number.isFinite(videoStream.duration)
+      typeof videoStream?.duration === 'number' && Number.isFinite(videoStream.duration)
         ? videoStream.duration
         : 0;
     const hintedDurationSec = Math.max(containerDurationSec, streamDurationSec, 0);
     const scanEndSec =
       hintedDurationSec > 0 ? hintedDurationSec + 0.5 : SCAN_UNBOUNDED_FALLBACK_SEC;
     let maxPacketEndUs = 0;
-    const scanReader = this.demuxer.read("video", 0, scanEndSec).getReader();
+    const scanReader = this.demuxer.read('video', 0, scanEndSec).getReader();
     try {
       while (true) {
         const { done, value } = await scanReader.read();
@@ -196,11 +195,11 @@ export class StreamingVideoDecoder {
       height: videoStream?.height || 1080,
       duration: validatedDuration,
       streamDuration:
-        typeof videoStream?.duration === "number" && Number.isFinite(videoStream.duration)
+        typeof videoStream?.duration === 'number' && Number.isFinite(videoStream.duration)
           ? videoStream.duration
           : undefined,
       frameRate,
-      codec: videoStream?.codec_string || "unknown",
+      codec: videoStream?.codec_string || 'unknown',
       hasAudio: !!audioStream,
       audioCodec: audioStream?.codec_string,
     };
@@ -212,38 +211,36 @@ export class StreamingVideoDecoder {
     targetFrameRate: number,
     trimPoints: TrimPoints,
     onFrame: OnFrameCallback,
-    onWarning?: (message: string) => void,
+    onWarning?: (message: string) => void
   ): Promise<void> {
     if (!this.demuxer || !this.metadata) {
-      throw new Error("Must call loadMetadata() before decodeAll()");
+      throw new Error('Must call loadMetadata() before decodeAll()');
     }
 
-    const decoderConfig = await this.demuxer.getDecoderConfig("video");
+    const decoderConfig = await this.demuxer.getDecoderConfig('video');
 
     if (/^av01$/i.test(decoderConfig.codec)) {
       decoderConfig.codec = buildAV1CodecString(
-        decoderConfig.description as BufferSource | undefined,
+        decoderConfig.description as BufferSource | undefined
       );
     }
-    if (/^vp08$/i.test(decoderConfig.codec)) decoderConfig.codec = "vp8";
-    if (/^vp09$/i.test(decoderConfig.codec)) decoderConfig.codec = "vp9";
-    if (/^avc1$/i.test(decoderConfig.codec)) decoderConfig.codec = "avc1.640033";
-    if (/^h264$/i.test(decoderConfig.codec)) decoderConfig.codec = "avc1.640033";
+    if (/^vp08$/i.test(decoderConfig.codec)) decoderConfig.codec = 'vp8';
+    if (/^vp09$/i.test(decoderConfig.codec)) decoderConfig.codec = 'vp9';
+    if (/^avc1$/i.test(decoderConfig.codec)) decoderConfig.codec = 'avc1.640033';
+    if (/^h264$/i.test(decoderConfig.codec)) decoderConfig.codec = 'avc1.640033';
 
     const codec = decoderConfig.codec.toLowerCase();
     const shouldPreferSoftwareDecode =
-      codec.includes("av01") ||
-      codec.includes("av1") ||
-      codec.includes("vp09") ||
-      codec.includes("vp9");
+      codec.includes('av01') ||
+      codec.includes('av1') ||
+      codec.includes('vp09') ||
+      codec.includes('vp9');
 
     const startSec = Math.max(0, trimPoints.inPoint);
     const endSec = Math.min(this.metadata.duration, trimPoints.outPoint);
     const requiredEndSec = endSec;
 
-    const segmentFrameCount = Math.ceil(
-      ((endSec - startSec - EPSILON_SEC) / 1) * targetFrameRate,
-    );
+    const segmentFrameCount = Math.ceil(((endSec - startSec - EPSILON_SEC) / 1) * targetFrameRate);
     const frameDurationUs = 1_000_000 / targetFrameRate;
 
     const pendingFrames: VideoFrame[] = [];
@@ -274,7 +271,7 @@ export class StreamingVideoDecoder {
     const preferredDecoderConfig = shouldPreferSoftwareDecode
       ? {
           ...decoderConfig,
-          hardwareAcceleration: "prefer-software" as const,
+          hardwareAcceleration: 'prefer-software' as const,
         }
       : decoderConfig;
 
@@ -288,7 +285,7 @@ export class StreamingVideoDecoder {
       if (shouldPreferSoftwareDecode) {
         this.decoder.configure(decoderConfig);
       } else if (/^avc1/i.test(codec)) {
-        const fallback = { ...decoderConfig, codec: "avc1.640033" };
+        const fallback = { ...decoderConfig, codec: 'avc1.640033' };
         this.decoder.configure(fallback);
       } else {
         throw error;
@@ -299,13 +296,13 @@ export class StreamingVideoDecoder {
       if (decodeError) throw decodeError;
       if (pendingFrames.length > 0) return Promise.resolve(pendingFrames.shift()!);
       if (decodeDone) return Promise.resolve(null);
-      return new Promise((resolve) => {
+      return new Promise(resolve => {
         frameResolve = resolve;
       });
     };
 
     const readEndSec = this.metadata.duration + 0.5;
-    const reader = this.demuxer.read("video", 0, readEndSec).getReader();
+    const reader = this.demuxer.read('video', 0, readEndSec).getReader();
 
     const feedPromise = (async () => {
       try {
@@ -316,12 +313,12 @@ export class StreamingVideoDecoder {
             (this.decoder!.decodeQueueSize > 10 || pendingFrames.length > 24) &&
             !this.cancelled
           ) {
-            await new Promise((resolve) => setTimeout(resolve, 1));
+            await new Promise(resolve => setTimeout(resolve, 1));
           }
           if (this.cancelled) break;
           this.decoder!.decode(chunk);
         }
-        if (!this.cancelled && this.decoder!.state === "configured") {
+        if (!this.cancelled && this.decoder!.state === 'configured') {
           await this.decoder!.flush();
         }
       } catch (e) {
@@ -346,7 +343,7 @@ export class StreamingVideoDecoder {
       if (!heldFrame) return false;
       if (segmentFrameIndex >= segmentFrameCount) return false;
 
-      const sourceTimeSec = startSec + (segmentFrameIndex / targetFrameRate);
+      const sourceTimeSec = startSec + segmentFrameIndex / targetFrameRate;
       if (sourceTimeSec >= endSec - EPSILON_SEC) return false;
 
       const clone = new VideoFrame(heldFrame, { timestamp: heldFrame.timestamp });
@@ -364,7 +361,12 @@ export class StreamingVideoDecoder {
       lastDecodedFrameSec = frameTimeSec;
 
       if (frameTimeSec >= endSec - EPSILON_SEC) {
-        while (!this.cancelled && (await emitHeldFrameForTarget())) {}
+        // Drain the held frame across the target timeline. The loop body is empty on purpose:
+        // emitHeldFrameForTarget() clones + emits as a side effect and returns false when the
+        // segment is filled, the end is reached, or the export was cancelled.
+        while (!this.cancelled && (await emitHeldFrameForTarget())) {
+          // driven entirely by the condition
+        }
         frame.close();
         continue;
       }
@@ -386,7 +388,7 @@ export class StreamingVideoDecoder {
           break;
         }
 
-        const sourceTimeSec = startSec + (segmentFrameIndex / targetFrameRate);
+        const sourceTimeSec = startSec + segmentFrameIndex / targetFrameRate;
         if (sourceTimeSec >= endSec - EPSILON_SEC) {
           break;
         }
@@ -407,11 +409,13 @@ export class StreamingVideoDecoder {
 
     if (heldFrame) {
       while (!this.cancelled) {
-        const sourceTimeSec = startSec + (segmentFrameIndex / targetFrameRate);
+        const sourceTimeSec = startSec + segmentFrameIndex / targetFrameRate;
         if (sourceTimeSec >= endSec - EPSILON_SEC) {
           break;
         }
-        while (!this.cancelled && (await emitHeldFrameForTarget())) {}
+        while (!this.cancelled && (await emitHeldFrameForTarget())) {
+          // same drain-as-condition pattern as above
+        }
         break;
       }
       heldFrame.close();
@@ -426,12 +430,15 @@ export class StreamingVideoDecoder {
 
     try {
       reader.cancel();
-    } catch {}
+    } catch {
+      // A cancel on an already-ended stream throws. Nothing left to do: the decode result is
+      // judged below from lastDecodedFrameSec, not from this call.
+    }
     await feedPromise;
     for (const f of pendingFrames) f.close();
     pendingFrames.length = 0;
 
-    if (this.decoder?.state === "configured") {
+    if (this.decoder?.state === 'configured') {
       this.decoder.close();
     }
     this.decoder = null;
@@ -445,7 +452,7 @@ export class StreamingVideoDecoder {
       })
     ) {
       const decodedAtLabel =
-        lastDecodedFrameSec === null ? "no decoded frame" : `${lastDecodedFrameSec.toFixed(3)}s`;
+        lastDecodedFrameSec === null ? 'no decoded frame' : `${lastDecodedFrameSec.toFixed(3)}s`;
       const message = `Decode ended early at ${decodedAtLabel} (needed ${requiredEndSec.toFixed(3)}s) – export may be slightly shorter than expected.`;
       console.warn(`[StreamingVideoDecoder] ${message}`);
       onWarning?.(message);
@@ -464,14 +471,20 @@ export class StreamingVideoDecoder {
     this.cancelled = true;
     if (this.decoder) {
       try {
-        if (this.decoder.state === "configured") this.decoder.close();
-      } catch {}
+        if (this.decoder.state === 'configured') this.decoder.close();
+      } catch {
+        // destroy() must null the handle even when the codec rejects the close, otherwise the
+        // next export reuses a decoder that is already dead.
+      }
       this.decoder = null;
     }
     if (this.demuxer) {
       try {
         this.demuxer.destroy();
-      } catch {}
+      } catch {
+        // Same as the decoder above: the WASM demuxer can throw while releasing buffers during a
+        // cancelled export. Dropping the reference is what actually prevents a leaked instance.
+      }
       this.demuxer = null;
     }
   }
@@ -480,14 +493,14 @@ export class StreamingVideoDecoder {
     return new Promise<T>((resolve, reject) => {
       const timer = window.setTimeout(() => reject(new Error(message)), timeoutMs);
       promise.then(
-        (value) => {
+        value => {
           window.clearTimeout(timer);
           resolve(value);
         },
-        (error) => {
+        error => {
           window.clearTimeout(timer);
           reject(error);
-        },
+        }
       );
     });
   }

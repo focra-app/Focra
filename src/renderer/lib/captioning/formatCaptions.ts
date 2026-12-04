@@ -1,12 +1,12 @@
-import type { CaptionSegment } from './transcribe'
-import type { Annotation } from '../../types'
+import type { CaptionSegment } from './transcribe';
+import type { Annotation } from '../../types';
 
 function generateId() {
-  return `caption-${Math.random().toString(36).substr(2, 9)}`
+  return `caption-${Math.random().toString(36).substr(2, 9)}`;
 }
 
 export function formatCaptions(segments: CaptionSegment[]): Annotation[] {
-  return segments.map((seg) => {
+  return segments.map(seg => {
     return {
       id: generateId(),
       type: 'text',
@@ -17,7 +17,7 @@ export function formatCaptions(segments: CaptionSegment[]): Annotation[] {
       y: 0.85, // Near bottom
       text: seg.text,
       fontSize: 24, // Will be overridden or used as base
-      color: '#ffffff'
-    }
-  })
+      color: '#ffffff',
+    };
+  });
 }
