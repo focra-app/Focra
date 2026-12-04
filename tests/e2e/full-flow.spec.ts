@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'electronAPI', {
+      value: { getSources: async () => [] }
+    })
+  })
+})
+
 test.describe('Focra Full Flow', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
@@ -11,7 +19,7 @@ test.describe('Focra Full Flow', () => {
     // Check main UI elements
     await expect(page.locator('text=Focra')).toBeVisible()
     await expect(page.locator('text=Audio Settings')).toBeVisible()
-    await expect(page.locator('text=Auto-Zoom')).toBeVisible()
+    await expect(page.getByText('Auto-Zoom', { exact: true })).toBeVisible()
     await expect(page.locator('text=Resolution')).toBeVisible()
 
     // Check toggles exist
@@ -41,15 +49,15 @@ test.describe('Focra Full Flow', () => {
     await sysToggle.click()
     await expect(sysToggle).toHaveAttribute('aria-checked', 'false')
 
-    // Toggle auto-zoom
-    const zoomToggle = page.locator('text=Enable Auto-Zoom').locator('..').locator('button[role="switch"]')
-    await zoomToggle.click()
-    await expect(zoomToggle).toHaveAttribute('aria-checked', 'false')
-
     // Change sensitivity
     const slider = page.locator('input[type="range"]')
     await slider.fill('0.3')
     await expect(slider).toHaveValue('0.3')
+
+    // Toggle auto-zoom
+    const zoomToggle = page.locator('text=Enable Auto-Zoom').locator('..').locator('button[role="switch"]')
+    await zoomToggle.click()
+    await expect(zoomToggle).toHaveAttribute('aria-checked', 'false')
 
     // Change resolution
     await page.selectOption('select', '720p')
