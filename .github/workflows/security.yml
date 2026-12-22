@@ -7,6 +7,7 @@ on:
     branches: [main]
   schedule:
     - cron: '0 2 * * 1' # Weekly on Monday 2 AM
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -37,6 +38,10 @@ jobs:
 
   dependency-review:
     name: Dependency Review
+    # dependency-review-action needs a base/head pair. It only has one on PR
+    # events; on push and schedule it fails with "Both a base ref and head ref
+    # must be provided". PR reviews keep it, scheduled scans keep CodeQL.
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
